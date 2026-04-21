@@ -1,0 +1,74 @@
+<% content_for :title, "Stock Radar — B3 Quotes" %>
+
+<div class="space-y-10">
+  <div>
+    <h1 class="text-xl font-semibold text-gray-300 mb-1">Live Quotes</h1>
+    <p class="text-sm text-gray-500">Auto-refreshes every 60 seconds</p>
+  </div>
+
+  <%# Quote cards %>
+  <div id="quote-cards" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <% @quotes.each do |quote| %>
+      <%= render "quote_card", quote: quote %>
+    <% end %>
+  </div>
+
+  <%# Charts %>
+  <div class="space-y-8">
+    <h2 class="text-lg font-semibold text-gray-300">Price History</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <% @history.each do |ticker, data| %>
+        <div class="bg-gray-900 rounded-xl p-5 border border-gray-800">
+          <p class="text-sm font-semibold text-gray-400 mb-3"><%= ticker %></p>
+          <% if data.any? %>
+            <%= line_chart data,
+                  colors: ["#34d399"],
+                  library: {
+                    scales: {
+                      x: { ticks: { color: "#9ca3af", font: { size: 10 } }, grid: { color: "#1f2937" } },
+                      y: { ticks: { color: "#9ca3af", font: { size: 10 } }, grid: { color: "#1f2937" } }
+                    },
+                    plugins: { legend: { display: false } }
+                  } %>
+          <% else %>
+            <p class="text-xs text-gray-500 text-center py-8">No history yet</p>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  async function refreshQuotes() {
+    try {
+      const response = await fetch("/quotes.json");
+      if (!response.ok) return;
+      const quotes = await response.json();
+
+      quotes.forEach(quote => {
+        const card = document.querySelector(`[data-ticker="${quote.ticker}"]`);
+        if (!card) return;
+
+        const priceEl = card.querySelector(".quote-price");
+        const changeEl = card.querySelector(".quote-change");
+        const arrow = quote.positive ? "▲" : "▼";
+
+        if (priceEl) priceEl.textContent = `R$ ${quote.price.toFixed(2)}`;
+        if (changeEl) {
+          changeEl.textContent = `${arrow} R$ ${Math.abs(quote.change).toFixed(2)}`;
+          changeEl.className = `text-sm mt-1 quote-change ${quote.positive ? "text-emerald-400" : "text-red-400"}`;
+        }
+      });
+
+      const lastUpdated = document.getElementById("last-updated");
+      if (lastUpdated) {
+        lastUpdated.textContent = new Date().toLocaleTimeString("pt-BR");
+      }
+    } catch (e) {
+      console.error("Failed to refresh quotes:", e);
+    }
+  }
+
+  setInterval(refreshQuotes, 5000);
+</script>

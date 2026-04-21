@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Stock Radar" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="bg-gray-950 text-white min-h-screen">
+    <nav class="bg-gray-900 border-b border-gray-800 px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl font-bold text-emerald-400">stock-radar</span>
+        <span class="text-xs text-gray-500 uppercase tracking-widest mt-1">B3 Quotes</span>
+      </div>
+      <div class="text-xs text-gray-400">
+        Last update: <span id="last-updated"><%= Time.current.strftime("%H:%M:%S") %></span>
+        <span class="ml-2 inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      </div>
+    </nav>
+
+    <main class="container mx-auto px-6 py-10">
+      <%= yield %>
+    </main>
+  </body>
+</html>
